@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile WebPage</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&family=Share+Tech+Mono&display=swap');
+
+    :root {
+      --black:      #020a04;
+      --deep-green: #0a1a0e;
+      --forest:     #1a4a24;
+      --green:      #2d8a3e;
+      --bright:     #3ddc5a;
+      --white:      #e8f5ea;
+      --muted:      #7aab82;
+      --glow:       rgba(0,255,68,0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(45,138,62,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(45,138,62,0.07) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.018) 2px,
+        rgba(0,0,0,0.018) 4px
+      );
+      pointer-events: none;
+      z-index: 900;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { text-shadow: 0 0 20px rgba(0,255,68,0.3); }
+      50%       { text-shadow: 0 0 70px rgba(0,255,68,0.8), 
+                                0 0 120px rgba(0,255,68,0.4); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    .hero-tag  { animation: fadeUp 0.8s 0.2s both; }
+    .hero-name { animation: fadeUp 0.8s 0.4s both; }
+    .hero-role { animation: fadeUp 0.8s 0.6s both; }
+    .hero-cta  { animation: fadeUp 0.8s 0.8s both; }
+
+    .name-last {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--bright);
+      animation: fadeUp 0.8s 0.4s both, glowPulse 3s 1.2s ease-in-out infinite;
+    }
+
+    .blink { animation: blink 1s step-end infinite; }
+
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 4rem;
+      background: linear-gradient(180deg, rgba(2,10,4,0.97) 0%, transparent 100%);
+      border-bottom: 1px solid rgba(45,138,62,0.15);
+      z-index: 1000;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--bright);
+      letter-spacing: 0.3em;
+    }
+
+    .logo em {
+      color: var(--white);
+      font-style: normal;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    nav a {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      position: relative;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--bright);
+      transition: width 0.3s ease;
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    nav a:hover {
+      color: var(--bright);
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 8rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--bright);
+      letter-spacing: 0.3em;
+    }
+
+    .hero-tag::before {
+      content: '// ';
+      color: var(--forest);
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3.2rem, 7vw, 6.5rem);
+      font-weight: 900;
+      line-height: 1;
+      margin-top: 1rem;
+    }
+
+    .name-first {
+      display: block;
+      color: var(--white);
+    }
+
+    .name-last {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--bright);
+    }
+
+    .hero-role {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.45em;
+      text-transform: uppercase;
+      margin: 1.8rem 0 2.8rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-secondary {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 1rem 2rem;
+      text-decoration: none;
+      display: inline-block;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+      background: var(--bright);
+      color: var(--black);
+    }
+
+    .btn-primary:hover {
+      background: var(--white);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--bright);
+      border: 1px solid var(--green);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(61,220,90,0.1);
+      border-color: var(--bright);
+    }
+
+    .corner {
+      width: 55px;
+      height: 55px;
+      position: fixed;
+      z-index: 100;
+    }
+
+    .corner.tl {
+      top: 1.2rem;
+      left: 1.2rem;
+      border-top: 1px solid var(--green);
+      border-left: 1px solid var(--green);
+    }
+
+    .corner.tr {
+      top: 1.2rem;
+      right: 1.2rem;
+      border-top: 1px solid var(--green);
+      border-right: 1px solid var(--green);
+    }
+
+    .corner.bl {
+      bottom: 1.2rem;
+      left: 1.2rem;
+      border-bottom: 1px solid var(--green);
+      border-left: 1px solid var(--green);
+    }
+
+    .corner.br {
+      bottom: 1.2rem;
+      right: 1.2rem;
+      border-bottom: 1px solid var(--green);
+      border-right: 1px solid var(--green);
+    }
+
+    section {
+      padding: 6rem 8rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--bright);
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-label::before { content: '[ '; }
+    .section-label::after  { content: ' ]'; }
+
+    .divider {
+      width: 60px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--bright), transparent);
+      margin-bottom: 3rem;
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      font-weight: 300;
+      margin-bottom: 1.2rem;
+    }
+
+    .about-text strong {
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: rgba(45,138,62,0.12);
+      border: 1px solid rgba(61,220,90,0.15);
+    }
+
+    .stat {
+      background: var(--black);
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      transition: background 0.3s ease;
+    }
+
+    .stat:hover {
+      background: rgba(26,74,36,0.35);
+    }
+
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 900;
+      color: var(--bright);
+      text-shadow: 0 0 20px var(--glow);
+    }
+
+    .stat-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 0.5rem;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .skill-card {
+      border: 1px solid rgba(45,138,62,0.2);
+      padding: 2rem;
+      background: rgba(2,10,4,0.7);
+      clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+      overflow: hidden;
+      position: relative;
+      transition: border-color 0.4s, background 0.4s;
+    }
+
+    .skill-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--bright), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .skill-card:hover::before {
+      left: 100%;
+    }
+
+    .skill-card:hover {
+      border-color: var(--bright);
+      background: rgba(2,10,4,0.9);
+    }
+
+    .skill-icon {
+      font-size: 1.8rem;
+      display: block;
+      margin-bottom: 1rem;
+    }
+
+    .skill-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .skill-desc {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin-top: 0.5rem;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.2rem;
+    }
+
+    .tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--bright);
+      border: 1px solid rgba(61,220,90,0.28);
+      padding: 0.22rem 0.75rem;
+    }
+
+    .bars-container {
+      margin-top: 3rem;
+    }
+
+    .bar-item {
+      margin-bottom: 1.5rem;
+    }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .bar-name {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+
+    .bar-pct {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.68rem;
+      color: var(--bright);
+    }
+
+    .bar-track {
+      height: 4px;
+      background: rgba(45,138,62,0.12);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--forest), var(--bright));
+      box-shadow: 0 0 8px var(--glow);
+    }
+
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+
+    .interest-card {
+      border: 1px solid rgba(45,138,62,0.18);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      background: rgba(2,10,4,0.4);
+      transition: all 0.3s ease;
+    }
+
+    .interest-card:hover {
+      border-color: var(--bright);
+      background: rgba(61,220,90,0.05);
+      transform: translateY(-5px);
+    }
+
+    .interest-icon {
+      font-size: 1.6rem;
+      display: block;
+      margin-bottom: 0.8rem;
+    }
+
+    .interest-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+
+    .contact-info p {
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 0.9rem 0;
+      border-bottom: 1px solid rgba(45,138,62,0.1);
+      text-decoration: none;
+      transition: color 0.3s ease;
+    }
+
+    .contact-link:hover {
+      color: var(--bright);
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .form-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.63rem;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .form-input, .form-textarea {
+      background: rgba(10,26,14,0.85);
+      border: 1px solid rgba(45,138,62,0.22);
+      color: var(--white);
+      font-family: 'Rajdhani', sans-serif;
+      padding: 0.9rem 1.2rem;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--bright);
+    }
+
+    .form-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .btn-submit {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 1rem 2rem;
+      background: var(--bright);
+      color: var(--black);
+      border: none;
+      cursor: pointer;
+      clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+      transition: background 0.3s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--white);
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      border-top: 1px solid rgba(45,138,62,0.1);
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.62rem;
+      color: rgba(122,171,130,0.35);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer span {
+      color: var(--bright);
+    }
+
+    @media (max-width: 900px) {
+      nav {
+        padding: 1rem 2rem;
+      }
+
+      nav ul {
+        gap: 1.2rem;
+      }
+
+      section {
+        padding: 5rem 2rem;
+      }
+
+      .about-grid, .contact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 0 2rem;
+      }
+
+      .hero h1 {
+        font-size: 2.8rem;
+      }
+    }
+
+    @media (max-width: 500px) {
+      nav ul {
+        display: none;
+      }
+
+      .skills-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .interests-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="logo">O.I_<em>DEV</em><span class="blink">|</span></div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Interests</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <div class="corner tl"></div>
+  <div class="corner tr"></div>
+  <div class="corner bl"></div>
+  <div class="corner br"></div>
+
+  <section class="hero">
+    <div class="hero-tag">FULL STACK DEVELOPER</div>
+    <h1 class="hero-name">
+      <span class="name-first">Ian</span>
+      <span class="name-last">Otieno.</span>
+    </h1>
+    <div class="hero-role"> Emerging Full-Stack Developer &amp; Creative Technologist</div>
+    <div class="hero-cta">
+      <a href="#about" class="btn-primary">Explore Profile</a>
+      <a href="#contact" class="btn-secondary">Get In Touch</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-label">About</div>
+    <div class="divider"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>I'm an<strong> emerging  full stack developer</strong> ,focused on mastering tools needed to build digital experiences that blend engineering with design.</p>
+        <p>Through hands-on Projects in <strong>web development, AI integration, and UX design</strong> , I  would thrive at the intersection of human creativity and machine precision. Every project that  I  will build starts with a question: what can technology make <strong>feel</strong>like magic?.</p>
+        <p>Currently exploring the frontiers of <strong>AI-assisted development</strong>and immersive web experiences. Always learning, always iterating.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-num">Daily</div>
+          <div class="stat-label">Building &amp; iterating</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">2+</div>
+          <div class="stat-label">In Progress</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">Tools &amp; Libraries</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Commited to Growth</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-label">02 - Capabilities</div>
+    <h2>Skills &amp; <span>Interests</span></h2>
+    <div class="divider"></div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <span class="skill-icon">⚡</span>
+        <div class="skill-title">Frontend Development</div>
+        <div class="skill-desc">Learning to build clean,responsive user interfaces with the mordern frameworks while studying the fundamentals of micro-interactions.</div>
+        <div class="skill-tags">
+           <span class="tag">HTML5</span>
+          <span class="tag">React</span>
+          <span class="tag">TypeScript</span>
+          <span class="tag">CSS3</span>
+          <span class="tag">Tailwind</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🔧</span>
+        <div class="skill-title">Backend Development</div>
+        <div class="skill-desc">Studying Backend logic, learning to design simple data schemas,and building my first functional APIs .</div>
+        <div class="skill-tags">
+          <span class="tag">Node.js</span>
+          <span class="tag">Python</span>
+          <span class="tag">PostgreSQL</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🤖</span>
+        <div class="skill-title">AI Intergration</div>
+        <div class="skill-desc">Implementing intelligent solutions using cutting-edge ML models and neural networks.</div>
+        <div class="skill-tags">
+           <span class="tag">Claude API</span>
+          <span class="tag">LangChain</span>
+          <span class="tag">Windsurf</span>
+          <span class="tag">MCP</span>
+          <span class="tag">OpenAI API</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <span class="skill-icon">🎨</span>
+        <div class="skill-title">UI/UX Design</div>
+        <div class="skill-desc"> Farmiliarizing myself in Crafting intuitive user experiences with attention to accessibility and visual hierarchy.</div>
+        <div class="skill-tags">
+          <span class="tag">Figma</span>
+          <span class="tag">Tailwind</span>
+          <span class="tag">CSS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bars-container">
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">HTML & CSS</span>
+          <span class="bar-pct">Into Core fundamentals</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 40%;"></div>
+        </div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">JavaScript &amp; logic</span>
+          <span class="bar-pct">Up Next / Learning</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 15%;"></div>
+        </div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">Python & Backend</span>
+          <span class="bar-pct">Building Basics</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 25%;"></div>
+        </div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">AI / ML</span>
+          <span class="bar-pct">Learning</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 20%;"></div>
+        </div>
+      </div>
+      <div class="bar-item">
+        <div class="bar-header">
+          <span class="bar-name">UI / UX Design</span>
+          <span class="bar-pct">Basic Concepts</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: 30%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top: 4rem;">Passions</div>
+    <div class="divider"></div>
+    <div class="interests-grid">
+      <div class="interest-card">
+        <span class="interest-icon">🤖</span>
+        <div class="interest-label">AI & Machine Learning</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">🌐</span>
+        <div class="interest-label">Web 3D & WebGL</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">📐</span>
+        <div class="interest-label">Generative Design</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">📡</span>
+        <div class="interest-label">Open Source</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">🎮</span>
+        <div class="interest-label">Game Dev</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">📷</span>
+        <div class="interest-label">Photography</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">🎵</span>
+        <div class="interest-label">Electronic Music</div>
+      </div>
+      <div class="interest-card">
+        <span class="interest-icon">♟</span>
+        <div class="interest-label">Sudoku & Strategy</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section-label">Contact</div>
+    <div class="divider"></div>
+    <div class="contact-grid">
+      <div class="contact-info">
+        <p>Have a project in mind, a collaboration to propose, or just want to talk tech? My inbox is always open. Let's build something remarkable together.</p>
+        <a href="mailto:odhiamian74@example.com" class="contact-link" target="_blank">📧 odhiamian74@gmail.com</a>
+        <a href="https://github.com/13getid" class="contact-link" target="_blank">🐙 github.com/13getid</a>
+        <a href="https://linkedin.com/in/ian-odhiambo-b52927332/" class="contact-link" target="_blank">💼 linkedin.com/in/ian-odhiambo</a>
+      </div>
+      <form class="contact-form">
+        <label class="form-label">Name</label>
+        <input type="text" class="form-input" placeholder="Your name">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="your@email.com">
+        <label class="form-label">Message</label>
+        <textarea class="form-textarea" placeholder="Your message..."></textarea>
+        <button type="submit" class="btn-submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    Designed &amp; Built by <span>Ian Otieno</span> — 2026 — All systems operational
+  </footer>
+</body>
+</html>
